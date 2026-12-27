@@ -1,0 +1,23 @@
+# 图和数据、未公开内容：只留本机，永远不进库
+app/data/
+docs/review/
+*.db
+*.db-*
+# 凭据
+.env*
+.dev.vars*
+*.p8
+*.pem
+*.key
+# 本机产物
+node_modules/
+.DS_Store
+.worktrees
+.claude/worktrees/
+.claude/settings.local.json
+*.app/
+build/
+# JOSHUA 自己的内容：只留本机，不进库（2026-12-17）
+docs/
+app/agents.json
+app/sources.json

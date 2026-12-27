@@ -1,0 +1,1 @@
+{"name":"xiangdao","private":true,"type":"module","engines":{"node":">=24"},"scripts":{"start":"node server.ts","test":"node test.ts"}}

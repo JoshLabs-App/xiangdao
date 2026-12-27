@@ -1,0 +1,29 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    name: Node tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Syntax check
+        run: |
+          for f in app/*.ts; do node --check "$f" || exit 1; done
+      - name: Test suite (isolated temp DB/port; history-dependent suites skip in the clean snapshot)
+        env:
+          XIANGDAO_DB: ${{ runner.temp }}/xiangdao-ci.db
+          PORT: '49199'
+        run: node app/test.ts
