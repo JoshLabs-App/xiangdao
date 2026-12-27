@@ -58,3 +58,7 @@ macOS 上 `sh mac/build.sh <输出目录>` 打包壳应用。
 ---
 
 See also: [SECURITY.md](SECURITY.md) · [CONTRIBUTING.md](CONTRIBUTING.md)
+
+---
+
+**JoshLabs 官网 / Official site: [https://joshlabs.app](https://joshlabs.app)** · Built by [JoshLabs](https://joshlabs.app)
