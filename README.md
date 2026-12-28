@@ -1,5 +1,10 @@
 # Xiangdao 想到
 
+> **Main development repository / 开发主仓（2026-12-27 迁移定版）** — formerly `xiangdao-oss`, now `JoshLabs-App/xiangdao`. The private archive is `xiangdao-old` (frozen backup, full history + content data). This repo is code + empty structure only: B-class content (lesson/scripture text, BGM/music tracks, art packs) is never committed here — the Gate workflow (gitleaks + content check) enforces it.
+>
+> 本仓为开发主仓（原 `xiangdao-oss`）；私有仓 `xiangdao-old` 为冻结备份。本仓只含代码与空结构，B 类内容（讲义/经文/BGM/美术）绝不入仓，Gate 门禁自动拦截。
+
+
 [English](#english) · [中文](#中文)
 
 ## English
