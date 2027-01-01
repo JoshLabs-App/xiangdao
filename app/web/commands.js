@@ -13,7 +13,7 @@ export const KEYS = {
   dup: '⌘D', moveUp: '⌘↑', moveDown: '⌘↓', selSibs: '⌘A', keys: '⌘/', redo: '⌘⇧Z', outline: '⌘⇧O', arrange: '⌘⌥L'
 };
 /** 不属于某条命令、但常按的键（快捷键一览里单列一组） */
-export const EXTRA = [['Esc', '退出锁定、收起浮层、放弃改字'], ['Shift + 方向键', '延伸多选'], ['⌘ + 点', '多选'], ['双击一条', '展开 / 收起它的下级'], ['已选中的再点一下', '改字（也可 F2、右键）'], ['⌥ + 数字', '展开到第几层']];
+export const EXTRA = [['Esc', '退出锁定、收起浮层、放弃改字'], ['Shift + 方向键', '延伸多选'], ['⌘ + 点', '多选'], ['双击一条', '改字（也可 F2、右键）'], ['双击空白', '给选中条加一条子级'], ['⌥ + 数字', '展开到第几层']];
 /** 节点工具栏（点选中节点左上角的「…」弹出）：两排各 6 个，内容全是命令表里的命令；@ 开头的是一组命令（点开再选） */
 export const BAR = [['copy', 'cut', 'paste', 'del', 'dup', 'edit'], ['note', '@color', 'rel-to', 'ai-next', 'fold', '@ai']];
 export const BAR_SETS = { '@color': { name: '颜色标签', icon: 'palette' }, '@ai': { name: '智能', icon: 'wand-sparkles' } };

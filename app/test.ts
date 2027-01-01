@@ -305,8 +305,9 @@ console.log(`通过：随机改 ${backs.length} 次、拒绝 ${no} 次，没打�
 { const { shelf } = await import('./board.ts'); const { parse, kindOf } = await import('./sources.ts'); const { scan } = await import('./scan.ts');
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'xd-lanes-'));
   fs.mkdirSync(path.join(d, '软件/丙/docs'), { recursive: true });
-  fs.writeFileSync(path.join(d, '软件/丙/docs/HANDOFF.md'), '# 当前状态\n\n- 2026-12-01 做好了甲\n\n# 下一步\n\n1. 接着做乙\n\n# 别踩的坑\n\n- 小心丙\n');
-  fs.writeFileSync(path.join(d, '软件/丙/docs/OPEN-ITEMS.md'), '# 待办 / 待 Josh 决定\n\n- **O-1 换配色**（2026-12-10）：要不要换（待 JOSHUA 决定）\n- **O-2 加搜索**（2026-12-08）：做到一半\n\n## 已关闭\n\n- **O-0 旧的**——已关闭 2026-12-05\n');
+  const dayAgo = (n: number): string => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10); // 夹具日期按今天倒推：写死日期会随日历滑出「已完成」30 天窗口误红（2027-01-01 实测）
+  fs.writeFileSync(path.join(d, '软件/丙/docs/HANDOFF.md'), '# 当前状态\n\n- ' + dayAgo(5) + ' 做好了甲\n\n# 下一步\n\n1. 接着做乙\n\n# 别踩的坑\n\n- 小心丙\n');
+  fs.writeFileSync(path.join(d, '软件/丙/docs/OPEN-ITEMS.md'), '# 待办 / 待 Josh 决定\n\n- **O-1 换配色**（' + dayAgo(10) + '）：要不要换（待 JOSHUA 决定）\n- **O-2 加搜索**（' + dayAgo(12) + '）：做到一半\n\n## 已关闭\n\n- **O-0 旧的**——已关闭 ' + dayAgo(15) + '\n');
   const g = scan(d, { hide: [], park: [], add: {}, name: {}, was: {} }), docs = (p: { dir: string; files: string[] }): { file: string; parsed: ReturnType<typeof parse> }[] => p.files.map(f => ({ file: path.join(d, f), parsed: parse(fs.readFileSync(path.join(d, f), 'utf8'), kindOf(f)) }));
   const ns = shelf(g, p => p.dir, docs, new Map()), at = (t: string): string => ns.find(n => n.t === t)?.p ?? '';
   assert.equal(ns.find(n => n.t === '已完成')?.id, 'd:软件/丙/已完成');

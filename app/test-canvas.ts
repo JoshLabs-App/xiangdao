@@ -82,15 +82,15 @@ export async function run(): Promise<void> {
     assert(/@media\(pointer:coarse\)\{#ask #in\{height:44px\}#ask \.row\{min-height:44px\}\}/.test(pg) && /@media\(pointer:coarse\)\{#side button,#side select\{min-height:44px\}/.test(mr), '手机上查找框、右栏的触点不小于 44px');
     assert(pg.includes(':root{--touch:44px;') && pg.includes('#menu.bar button.mi{width:var(--touch);min-width:var(--touch);height:var(--touch);min-height:var(--touch);flex:none}'), '手机节点工具栏按钮不小于 44×44（令牌 --touch，flex:none 防被挤窄；实测曾是 43×44）');
     assert(/const tickStep=on=>\{if\(coarse\(\)\)return 1;/.test(pg) && pg.includes("matchMedia('(prefers-reduced-motion:reduce)').matches)tickA=want") && pg.includes('tk=tickStep(act>=0)') && pg.includes("e.pointerType!=='touch'&&e.clientY<TOP+24"), '拉列宽的小把手：手机一直画；桌面只在鼠标移到顶部一条、碰到列边或正在拉时淡入，移开淡出，减少动态效果时直接显隐');
-    { // 点击手势（第 76 节）：双击 = 展开 / 收起，已选中再点一下才改字；画布和大纲同一套
+    { // 点击手势（第 76 节，2027-01-01 对齐 SimpleMind）：双击 = 改字、单击只选中；画布和大纲同一套
       const ol = web('outline.js'), cmd = web('commands.js');
-      assert(pg.includes('const DBL=320;let tap=null;') && pg.includes('function tapNode(n,again,x,y)') && pg.includes('tapNode(n,again,e.clientX,e.clientY)'), '画布单击走 tapNode：双击展开收起，再点才改字');
-      assert(pg.includes('if(near){tap={n,t,x,y,dbl:true};return fold(n)}') && pg.includes('if(near&&tap.dbl){tap=null;return}'), '双击 = 展开 / 收起；双击后紧跟的第三下不算再点');
-      assert(pg.includes('if(again)foldT=setTimeout(()=>{if(!editing&&!drag&&!moving&&sel===n&&!many.size&&!none&&alive(n))edit(n)},DBL)'), '已选中再点：等过双击间隔没有第二下才改字');
-      assert(pg.includes('const again=n===sel&&!many.size&&!armed&&!none&&d.calm;'), '刚选中的、多选里点的、取消选中后点的都不算「再点」');
-      assert(!/cv\.ondblclick=[^;]*if\(r&&!r\[5\]\)edit\(r\[4\]\)/.test(pg), '双击节点不再改字');
-      assert(ol.includes('const DBL = 320;') && ol.includes('if (n.c.length && !n.ghost) toggleFold(n); return; }') && ol.includes('if (again) editT = setTimeout(() => { if (S.sel() === n && S.many.size < 2) S.edit(n); }, DBL);') && !/dblclick[^\n]*S\.edit\(n\)/.test(ol), '大纲同一套：双击展开收起，已选中再点才改字');
-      assert(cmd.includes("['双击一条', '展开 / 收起它的下级']") && cmd.includes("['已选中的再点一下', '改字（也可 F2、右键）']"), '快捷键一览写了新的点击手势');
+      assert(pg.includes('const DBL=320;let tap=null;') && pg.includes('function tapNode(n,x,y)') && pg.includes('tapNode(n,e.clientX,e.clientY)'), '画布单击走 tapNode：单击只选中，双击改字');
+      assert(pg.includes('if(near){tap={n,t,x,y,dbl:true};return edit(n)}') && pg.includes('if(near&&tap.dbl){tap=null;return}'), '双击 = 改字；双击后紧跟的第三下不算');
+      assert(!pg.includes('foldT=setTimeout') && !pg.includes('tapNode(n,again'), '慢点改字（已选中再点、等过双击间隔才改字）已去掉');
+      assert(pg.includes('if(r&&!r[5]){if(editing!==r[4])edit(r[4]);return}') && pg.includes("if(!r&&sel&&sel!==root&&alive(sel)&&!readonly(sel)&&!sel.ghost&&!sel.pend){none=false;grow('child')}"), '浏览器双击事件兜底改字；双击空白给选中条加子级（图根除外）');
+      assert(pg.includes("end(true,v.key==='Tab'?'child':'next')"), '改字时回车 = 确认并加同级接着改，Tab = 加子级接着改');
+      assert(ol.includes('const DBL = 320;') && ol.includes('if (near) { tap = { n, t, dbl: true }; if (!n.ghost) S.edit(n); return; }') && !ol.includes('editT = setTimeout') && !/dblclick[^\n]*S\.edit\(n\)/.test(ol), '大纲同一套：双击改字，单击只选中');
+      assert(cmd.includes("['双击一条', '改字（也可 F2、右键）']") && cmd.includes("['双击空白', '给选中条加一条子级']"), '快捷键一览写了对齐后的点击手势');
     }
     { // 拖到任意位置（第 77 节）：整齐布局也认 spot 表，摆过的整枝刚性挪走、原来那格留着；没摆过的一点不变
       const fr = web('free.js'), cmd = web('commands.js');

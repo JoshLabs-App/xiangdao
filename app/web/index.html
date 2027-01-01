@@ -973,7 +973,7 @@ function edit(n,fresh){if(readonly(n))return say(isPlan(n)?'这一枝的名字�
   const end=(ok,next)=>{if(done)return;done=true;const v=e.value.trim(),old=n.t;editing=null;e.hidden=true;
     if(ok&&v){if(v!==old){n.t=v;n.tw=0;redo(n);if(!fresh)hist.push(()=>{n.t=old;n.tw=0;redo(n)});save()}}else if(fresh){hist.pop()?.();next=null}
     cvFocus();ask();if(next)grow(next)};
-  e.onblur=()=>end(true);e.onkeydown=v=>{if(v.isComposing||v.keyCode===229)return;if(v.key==='Enter'||v.key==='Tab'){v.preventDefault();v.stopPropagation();end(true,v.key==='Tab'&&'child')}else if(v.key==='Escape')end(false)}}
+  e.onblur=()=>end(true);e.onkeydown=v=>{if(v.isComposing||v.keyCode===229)return;if(v.key==='Enter'||v.key==='Tab'){v.preventDefault();v.stopPropagation();end(true,v.key==='Tab'?'child':'next')}else if(v.key==='Escape')end(false)}}
 function grow(how){const p=how==='child'||sel===home?sel:sel.p,n=mk('');weigh(n);addTo(p,[n],p===sel?null:p.c.indexOf(sel)+1);edit(n,true)}
 /* ---------- 查找：平时不占地方，按「查找」或 Cmd+K 才出来 ---------- */
 let rows=[],on=0,askMode='';const path=n=>{const a=[];for(n=n.p;n&&n.p;n=n.p)a.unshift(n.t);return a.slice(-3).join(' › ')};
@@ -1011,12 +1011,12 @@ function letGo(ok){const d=drag;drag=null;if(d?.from)dragEnd(d,ok);else if(d?.nw
 const wideEnd=(d,ok)=>{const did=wid.drop(d,ok);loose=true;if(did&&!F.on&&!free)autoY=true;ask();return did};
 // 连点两下加号，第二下不算，免得把刚长出来的空白格关掉
 const again=()=>editing&&performance.now()-plusT<500;cv.onmousedown=e=>{if(again())e.preventDefault()};
-/* 点击手势（第 76 节）：单击选中；双击（DBL 毫秒内同一条再点一下）展开 / 收起它的下级，没有下级就只选中；点之前就已选中的那一条，点完等过 DBL 没有第二下，才进入改字（像访达改名）；刚选中的那一下、多选里点一条（先变成只选它）都不算「再点」；双击不再改字 */
+/* 点击手势（第 76 节，2027-01-01 对齐 SimpleMind）：单击只选中；双击（DBL 毫秒内同一条再点一下）= 改字；展开 / 收起走节点上的折叠钮（命中区 3）或空格键；不再有「已选中再慢点一下、等过 DBL 才改字」那套 */
 const DBL=320;let tap=null;
-function tapNode(n,again,x,y){const t=performance.now();clearTimeout(foldT);const near=tap&&tap.n===n&&t-tap.t<DBL&&Math.hypot(x-tap.x,y-tap.y)<12;
+function tapNode(n,x,y){const t=performance.now();clearTimeout(foldT);const near=tap&&tap.n===n&&t-tap.t<DBL&&Math.hypot(x-tap.x,y-tap.y)<12;
   if(near&&tap.dbl){tap=null;return}
-  if(near){tap={n,t,x,y,dbl:true};return fold(n)}
-  tap={n,t,x,y};if(again)foldT=setTimeout(()=>{if(!editing&&!drag&&!moving&&sel===n&&!many.size&&!none&&alive(n))edit(n)},DBL)}
+  if(near){tap={n,t,x,y,dbl:true};return edit(n)}
+  tap={n,t,x,y}}
 let foldT=0;cv.onpointerdown=e=>{if(e.pointerType!=='touch'||!pts.size)letPin();clearTimeout(foldT);const calm=$('#menu').hidden;if(e.button>0||again())return;if(drag)letGo(pts.has(e.pointerId));cvFocus();shut();closeNote(true);closeRelPop(true);pts.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);if(pts.size===2&&!F.on){const q=[...pts.values()];pin=null;clearTimeout(pinT);paint();pinAt((q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2)}/* 第二根手指落下的那一刻就记住指着哪条：中途两根手指的消息一先一后，不能拿半截的中心点去定 */const add=e.shiftKey||e.metaKey||e.ctrlKey,nw=pts.size>1||add||moving?null:wid.at(e.clientX,e.clientY,e.pointerType==='touch');
   if(nw){anim=null;autoX=autoY=false;drag=wid.grab(nw,e.clientX);ask();return}
   const r=hit(e.clientX,e.clientY);if(r?.[5]===10&&pts.size===1&&!moving&&plusOn(r[4])){anim=null;autoX=autoY=false;drag=wid.grab(r[4],e.clientX);drag.fromT=true;ask();return}/* 右上角「T」：左右拖 = 改这一条的宽度 */
@@ -1039,11 +1039,11 @@ cv.onpointerup=cv.onpointercancel=e=>{const two=pts.size===2;pts.delete(e.pointe
   if(!d.on&&e.type==='pointerup'&&d.r){const n=d.r[4];if(d.r[5]===8||d.r[5]===15)return ask();
     if(d.r[5]===5||d.r[5]===6||d.r[5]===7){pick(n);if(d.r[5]===5)noteEdit(n);else if(d.r[5]===6)openLink(n);return ask()}
     if(d.r[5]===12||d.r[5]===13||d.r[5]===14){pick(n);TK[d.r[5]===12?'due':d.r[5]===13?'prog':'pri']([n]);return ask()}
-    if(moving)return into(n);if(d.r[5]===3)return fold(n);if(d.r[5]===2){if(armed===n)return del(n);pick(n);plusT=performance.now();return grow('child')}if(d.r[5]===4){pick(n);return aiNext(n)}if(d.r[5]===9){pick(n);plusT=performance.now();return grow('next')}if(d.r[5]===11){if(d.calm)openBar(n,d.r);return ask()}if(d.r[5]===10)return ask();if(d.add&&!d.r[5]&&n!==home){if(!many.size&&sel!==home&&sel!==root)many.add(sel);many.has(n)?many.delete(n):many.add(n);if(many.size===1)pick([...many][0]);else if(many.size)sel=n;}else{const again=n===sel&&!many.size&&!armed&&!none&&d.calm;pick(n);side?.pick(n.id);if(d.r[5])(F.on||shutOf(n))&&d.r[5]===1?(fold(n),readable(n)):0;else tapNode(n,again,e.clientX,e.clientY)}}
+    if(moving)return into(n);if(d.r[5]===3)return fold(n);if(d.r[5]===2){if(armed===n)return del(n);pick(n);plusT=performance.now();return grow('child')}if(d.r[5]===4){pick(n);return aiNext(n)}if(d.r[5]===9){pick(n);plusT=performance.now();return grow('next')}if(d.r[5]===11){if(d.calm)openBar(n,d.r);return ask()}if(d.r[5]===10)return ask();if(d.add&&!d.r[5]&&n!==home){if(!many.size&&sel!==home&&sel!==root)many.add(sel);many.has(n)?many.delete(n):many.add(n);if(many.size===1)pick([...many][0]);else if(many.size)sel=n;}else{pick(n);side?.pick(n.id);if(d.r[5])(F.on||shutOf(n))&&d.r[5]===1?(fold(n),readable(n)):0;else tapNode(n,e.clientX,e.clientY)}}
   else if(!d.on&&e.type==='pointerup'){if(!moving&&!d.add){many.clear();armed=null;none=true;if(!$('#menu').hidden)shut()}}ask()};
 cv.onlostpointercapture=e=>{if(!pts.delete(e.pointerId))return;if(pts.size<2)unpull();if(drag)letGo(true)};
 cv.onpointerleave=()=>{if(tickNear){tickNear=false;ask()}if(lowOn){lowOn=false;ask()}wid.point(null);showHover('');hoverBadge=hoverRel=null;if(ringHot){ringHot=0;$('#label').hidden=true;ask()}if(over>=0){over=-1;ask()}};
-cv.ondblclick=e=>{if(again())return;const nw=wid.at(e.clientX,e.clientY);if(nw&&wid.get(nw))return wid.reset([nw]);const gd=grip(e.clientX,e.clientY);if(gd>=0)return setWide(gd,null);const r=hit(e.clientX,e.clientY);if(r?.[5]===15)return BR.edit(r[4].id)}; // 双击节点 = 展开 / 收起，在 pointerup 里按 DBL 自己判（tapNode），这里不再改字
+cv.ondblclick=e=>{if(again())return;const nw=wid.at(e.clientX,e.clientY);if(nw&&wid.get(nw))return wid.reset([nw]);const gd=grip(e.clientX,e.clientY);if(gd>=0)return setWide(gd,null);const r=hit(e.clientX,e.clientY);if(r?.[5]===15)return BR.edit(r[4].id);if(r&&!r[5]){if(editing!==r[4])edit(r[4]);return}if(!r&&sel&&sel!==root&&alive(sel)&&!readonly(sel)&&!sel.ghost&&!sel.pend){none=false;grow('child')}}; // 双击节点 = 改字（tapNode 已判一次，这里兜底）；双击空白 = 给选中条加一条子级并改字（单根图：没选中时不另建图根，sel 为图根时也不建）
 
 cv.oncontextmenu=e=>{e.preventDefault();if(editing||drag?.from||drag?.nw)return;drag=null;pts.clear();stay();const r=hit(e.clientX,e.clientY);if(r&&r[5]===8)return relMenu(r[4],e.clientX,e.clientY);if(r?.[5]===15)return BR.edit(r[4].id);ctx(e.clientX,e.clientY)};
 const digit=e=>/^Digit[0-9]$/.test(e.code||'')?e.code.slice(5):/^[0-9]$/.test(e.key)?e.key:'';

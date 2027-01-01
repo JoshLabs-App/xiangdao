@@ -180,7 +180,7 @@ export default function (S) {
     S.delegate(e); touch();
   });
   host.addEventListener('focusin', e => { if (e.target === host && curIdx() >= 0) { V.reveal(curIdx()); focusRow(curIdx()); } });
-  const DBL = 320; let tap = null, editT = 0;
+  const DBL = 320; let tap = null;
   /** 点选、点三角、点星标、点留下 / 不要 */
   host.addEventListener('click', e => {
     const r = e.target.closest('.orow'); if (!r || e.target.closest('input')) return;
@@ -190,16 +190,14 @@ export default function (S) {
     if (act === 'ai') { S.pick(n); S.aiNext(n); touch(); return; }
     if (act === 'keep') { S.keep([n]); touch(); return; }
     if (act === 'drop') { S.del(n); touch(); return; }
-    const plain = !e.shiftKey && !e.metaKey && !e.ctrlKey, again = plain && n === S.sel() && S.many.size < 2 && !n.ghost, t = performance.now();
+    const plain = !e.shiftKey && !e.metaKey && !e.ctrlKey, t = performance.now();
     select(i, { range: e.shiftKey, toggle: e.metaKey || e.ctrlKey });
     if (!plain) { tap = null; return; }
-    // 点击手势同画布：双击展开 / 收起；已选中的再点一下、等过 DBL 没有第二下才改字
-    clearTimeout(editT);
+    // 点击手势同画布（对齐 SimpleMind）：单击只选中；双击同一条 = 改字；展开 / 收起走行首三角或空格键
     const near = tap && tap.n === n && t - tap.t < DBL;
     if (near && tap.dbl) { tap = null; return; }
-    if (near) { tap = { n, t, dbl: true }; if (n.c.length && !n.ghost) toggleFold(n); return; }
+    if (near) { tap = { n, t, dbl: true }; if (!n.ghost) S.edit(n); return; }
     tap = { n, t };
-    if (again) editT = setTimeout(() => { if (S.sel() === n && S.many.size < 2) S.edit(n); }, DBL);
   });
   host.addEventListener('dblclick', e => { const r = e.target.closest('.orow'); if (!r || e.target.closest('[data-act]')) return; const n = rows[+r.dataset.i]; if (n.brace) return S.braceEdit?.(n.id); });
   host.addEventListener('contextmenu', e => { const r = e.target.closest('.orow'); e.preventDefault(); if (!r) return; menuAt(+r.dataset.i, e.clientX, e.clientY); });
